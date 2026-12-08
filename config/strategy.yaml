@@ -1,0 +1,38 @@
+# config/strategy.yaml
+# Konfigurasi Utama: Multi-Factor Screener & Swing Backtesting Engine (IDX)
+
+universe:
+  target: "lq45"          # Pilihan di Neon: 'lq45', 'my_swing_watchlist', atau 'all'
+  benchmark: "^JKSE"      # Acuan IHSG
+
+backtest:
+  initial_capital: 100000000   # Modal awal Rp100.000.000
+  max_positions: 5             # Maksimal 5 saham aktif bersamaan (Rp20 juta / slot)
+  buy_fee_pct: 0.0015          # Biaya beli BEI (0,15%)
+  sell_fee_pct: 0.0025         # Biaya jual BEI (0,25% termasuk pajak PPh final)
+  risk_free_rate: 0.06         # Acuan BI Rate / SBN ~6% untuk perhitungan Sharpe Ratio
+
+swing_strategy:
+  # Aturan Entry (Sinyal dihitung di penutupan hari T, beli di Open hari T+1)
+  ma_window: 20
+  min_dist_ma_pct: -0.02
+  max_dist_ma_pct: 0.05
+  vol_window: 20
+  min_vol_ratio: 1.2
+  require_green_candle: true
+
+  # Filter v2 (Anti-Downtrend & Proteksi Bear Market)
+  require_above_ma50: true     # Wajib harga saham > MA-50
+  require_ihsg_uptrend: true   # Wajib ^JKSE > MA-50 (tahan cash saat pasar crash)
+
+  # Aturan Exit (Risk/Reward 2:1)
+  take_profit_pct: 0.10        # Target profit +10%
+  stop_loss_pct: 0.05          # Batas cut-loss -5%
+  max_holding_days: 15         # Maksimal tahan 15 hari bursa (~3 minggu)
+
+screener_weights:
+  # Bobot Live Multi-Factor Screener (Total = 1.00)
+  value: 0.25
+  quality: 0.25
+  momentum: 0.30
+  low_volatility: 0.20
